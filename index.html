@@ -30,6 +30,7 @@ canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 10px 
 #flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .4s;pointer-events:none;border-radius:16px}
 aside{background:var(--pn);border-radius:16px;padding:18px;align-self:start}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=file]{width:100%;margin-top:4px;color:var(--mu);font:inherit;font-size:.85rem}
 input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--ln);border-radius:10px;background:var(--bg);padding:2px}
 .chk{display:flex;gap:8px;align-items:center;color:var(--ink)}
 .hint{color:var(--mu);font-size:.85rem;margin:8px 0 0}
@@ -118,6 +119,10 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
         <label>Color 1 (background)<input type="color" id="c1"></label>
         <label>Color 2 (shapes)<input type="color" id="c2"></label>
       </div>
+      <div class="ho">
+        <label>Background picture (owner only)<input type="file" id="bgf" accept="image/*"></label>
+        <button class="b s" id="bgx" hidden>Remove picture</button>
+      </div>
       <p class="hint">Everyone can change the design and the room sees it live. The owner moves on when you agree.</p>
       <button class="b ho" id="toArr">Next: place photos</button>
       <button class="b s ho" id="toShoot">Back to photos</button>
@@ -151,7 +156,7 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
 <script>
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const LAYOUTS={single:[1,1,'Single photo (1)'],duo:[1,2,'Duo strip (1×2)'],strip3:[1,3,'Short strip (1×3)'],strip:[1,4,'Photo strip (1×4)'],grid:[2,2,'Square grid (2×2)'],grid6:[2,3,'Six grid (2×3)'],grid8:[2,4,'Eight grid (2×4)'],row:[4,1,'Wide row (4×1)']};
-const FRAMES={hearts:'Hearts',stars:'Stars',dots:'Polka dots',stripes:'Stripes',plain:'Plain color'};
+const FRAMES={hearts:'Hearts',stars:'Stars',dots:'Polka dots',stripes:'Stripes',plain:'Plain color',photo:'Uploaded picture'};
 const MAX=8,CW=600,CH=450,GP=18,PAD=34,FT=64;
 
 // Connection helpers. STUN finds a direct path; TURN relays when a direct path is blocked (common on mobile data).
@@ -163,7 +168,7 @@ const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:
 let S={phase:'shoot',order:[],alias:{},F:{layout:'strip',frame:'hearts',c1:'#ffd1dc',c2:'#ff4d79'},asg:Array(MAX).fill(null)};
 let peer,me,ready=false,isHost=false,hostConn,joining=false,tries=0,conns={},calls={},vids={},gone={},stream,name,noMic=false;
 let sel=-1,rects=[],busy=false,shots=[],raw=[],selCell=-1,pickShot=-1,liveV=null,rec2=false,mrects=[],mw=0,mh=0,muted=false,deaf=false,wl;
-let hid=location.hash.slice(1),synced=false,att=0;
+let hid=location.hash.slice(1),synced=false,att=0,bgImg=null,bgRaw=null;
 const cv=$('cv'),c=cv.getContext('2d'),cv2=$('cv2'),k=cv2.getContext('2d');
 
 function note(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>m.hidden=true,5000)}
@@ -178,7 +183,8 @@ function heart(g,x,y,s){g.beginPath();g.moveTo(x,y+s/4);g.bezierCurveTo(x,y,x-s/
 function star(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,d=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}g.closePath();g.fill()}
 function backdrop(g,w,h){
   const F=S.F;g.fillStyle=F.c1;g.fillRect(0,0,w,h);g.fillStyle=F.c2;g.strokeStyle=F.c2;
-  if(F.frame=='plain')return;
+  if(F.frame=='photo'&&bgImg&&bgImg.naturalWidth){const sc=Math.max(w/bgImg.naturalWidth,h/bgImg.naturalHeight),sw=w/sc,sh=h/sc;g.drawImage(bgImg,(bgImg.naturalWidth-sw)/2,(bgImg.naturalHeight-sh)/2,sw,sh,0,0,w,h);return}
+  if(F.frame=='plain'||F.frame=='photo')return;
   if(F.frame=='stripes'){g.lineWidth=14;for(let x=-h;x<w;x+=44){g.beginPath();g.moveTo(x,h);g.lineTo(x+h,0);g.stroke()}return}
   for(let r=0,y=8;y<h;y+=52,r++)for(let x=(r%2)*26+14;x<w;x+=52){
     if(F.frame=='hearts')heart(g,x,y,28);else if(F.frame=='stars')star(g,x,y+14,15);else{g.beginPath();g.arc(x,y+14,8,0,7);g.fill()}
@@ -285,11 +291,29 @@ function ui(){
   $('pShoot').hidden=!(isHost&&sh);$('gst').hidden=isHost||!sh;
   $('pFrame').hidden=p!='frame';$('pArr').hidden=p!='arrange';$('pSave').hidden=sh;
   document.querySelectorAll('.ho').forEach(e=>e.hidden=!isHost);
+  $('bgx').hidden=!(isHost&&bgRaw);
   ['lay:layout','frm:frame','c1:c1','c2:c2'].forEach(q=>{const[i,key]=q.split(':');if(document.activeElement!==$(i))$(i).value=S.F[key]});
   guide();lpSync();renderShots();
 }
 $('toFrame').onclick=()=>setPhase('frame');$('toArr').onclick=()=>setPhase('arrange');
 $('toShoot').onclick=()=>setPhase('shoot');$('toFrame2').onclick=()=>setPhase('frame');
+
+/* ---------- background picture (owner uploads, everyone sees it) ---------- */
+function setBg(buf){
+  if(bgImg&&bgImg.src)URL.revokeObjectURL(bgImg.src);
+  if(!buf){bgImg=null;return}
+  bgImg=new Image();bgImg.src=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));
+}
+$('bgf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!isHost)return;
+  try{
+    const bm=await createImageBitmap(f),sc=Math.min(1,1200/Math.max(bm.width,bm.height)),cn=document.createElement('canvas');
+    cn.width=Math.round(bm.width*sc);cn.height=Math.round(bm.height*sc);cn.getContext('2d').drawImage(bm,0,0,cn.width,cn.height);
+    const blob=await new Promise(r=>cn.toBlob(r,'image/jpeg',.85));
+    bgRaw=await blob.arrayBuffer();setBg(bgRaw);bc({t:'bg',buf:bgRaw});S.F={...S.F,frame:'photo'};bcast();
+  }catch(err){note('That picture couldn’t be opened. Try a JPG or PNG.')}
+};
+$('bgx').onclick=()=>{bgRaw=null;setBg(null);bc({t:'bg',buf:null});if(S.F.frame=='photo')S.F={...S.F,frame:'hearts'};bcast()};
 
 /* ---------- guide, previews, mobile action bar ---------- */
 const GUIDE={
@@ -297,7 +321,7 @@ const GUIDE={
   o:['Share the room code or link so up to 3 friends can join. Everyone shows up side by side.','To change who sits where, tap one camera, then tap another.','Pick a timer (or “On click”) and press Snap photo. You can take up to 8. Use Retake under a shot to redo it.','Everyone can tap View under a shot to see the snap or its live version.','Happy with your shots? Press Done, choose frame.'],
   g:['You’re in! Everyone’s camera shows side by side.','The owner takes the photos, so get ready to pose.','New shots appear under Shots. Tap View to see the snap or the live version.','Use Mute and Deafen for voice chat.','The owner moves everyone to the next step.']},
  frame:{h:'Step 2 of 3: Pick the frame',
-  o:['Pick a layout. This decides how many photos the frame holds.','Pick a design and two colors (color 1 is the background, color 2 is the shapes).','Everyone can change the design too, so talk it over on voice chat.','When everyone agrees, press Next: place photos.'],
+  o:['Pick a layout. This decides how many photos the frame holds.','Pick a design and two colors (color 1 is the background, color 2 is the shapes), or upload your own background picture.','Everyone can change the design too, so talk it over on voice chat.','When everyone agrees, press Next: place photos.'],
   g:['Pick a layout, design and colors if you have an idea. Everyone sees changes live.','Use voice chat to agree on a look with the owner.','The owner presses Next when you’re ready.']},
  arrange:{h:'Step 3 of 3: Place photos and save',
   o:['Tap a spot in the frame, then tap a shot (or a shot, then a spot) to place it.','To change the order, tap one spot, then tap another spot to swap them.','Tap Preview live photo to see how the moving version looks.','Everyone can save with Save photo or Save live photo.'],
@@ -454,6 +478,7 @@ function joinHost(){
     if(m.t=='s'){S=m.S;synced=true;att=0;ui();sync()}
     else if(m.t=='cd')cd(m.n);
     else if(m.t=='shot')setShot(m.i,m.img,m.vid,m.mime);
+    else if(m.t=='bg')setBg(m.buf);
     else if(m.t=='full'){note('This room is full (4 people max).');setTimeout(()=>location.reload(),2500)}
   });
   x.on('close',()=>{if(hostConn===x){joining=false;synced=false;note('Connection lost. Reconnecting…')}});
@@ -480,7 +505,7 @@ function setup(id){
           if(S.order.length>=4){x.send({t:'full'});setTimeout(()=>x.close(),400);return}
           S.alias[id]=String(m.n).slice(0,16);S.order=[...S.order,id];
         }
-        conns[id]=x;bcast();raw.forEach((r,i)=>x.send({t:'shot',i,...r}));
+        conns[id]=x;if(bgRaw)x.send({t:'bg',buf:bgRaw});bcast();raw.forEach((r,i)=>x.send({t:'shot',i,...r}));
       }else if(m.t=='upd'){
         if(m.F&&S.phase=='frame')S.F=m.F;
         bcast();
