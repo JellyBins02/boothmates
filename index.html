@@ -147,6 +147,7 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
 <div id="bar"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js"></script>
 <script>
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const LAYOUTS={single:[1,1,'Single photo (1)'],duo:[1,2,'Duo strip (1×2)'],strip3:[1,3,'Short strip (1×3)'],strip:[1,4,'Photo strip (1×4)'],grid:[2,2,'Square grid (2×2)'],grid6:[2,3,'Six grid (2×3)'],grid8:[2,4,'Eight grid (2×4)'],row:[4,1,'Wide row (4×1)']};
@@ -222,7 +223,7 @@ cv.onclick=e=>{
 
 function drawMk(){
   const[co,ro]=LAYOUTS[S.F.layout],n=co*ro,s0=shots[0],ar=s0&&s0.im.naturalWidth?s0.im.naturalWidth/s0.im.naturalHeight:4/3;
-  const cw=co>2?220:co>1?300:340,ch=Math.round(cw/ar),w=PAD*2+co*cw+(co-1)*GP,h=PAD*2+ro*ch+(ro-1)*GP+FT;
+  const cw=co>2?220:co>1?300:340,ch=Math.round(cw/ar),w0=PAD*2+co*cw+(co-1)*GP,h0=PAD*2+ro*ch+(ro-1)*GP+FT,w=w0+(w0&1),h=h0+(h0&1);
   mw=cw;mh=ch;
   if(cv2.width!=w||cv2.height!=h){cv2.width=w;cv2.height=h}
   backdrop(k,w,h);mrects=[];
@@ -364,15 +365,36 @@ $('sl').onclick=async()=>{
     await Promise.race([new Promise(r=>v.onloadeddata=r),sleep(2500)]);vs[i]=v;
   }
   liveV=vs;
-  const mt=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),ch=[];
-  if(!mt||!mt.startsWith('video/mp4'))note('This browser can only save WebM, which some chat apps won’t accept. Use Chrome, Edge or Safari for an MP4.');
-  const rc=new MediaRecorder(cv2.captureStream(30),{...(mt?{mimeType:mt}:{}),videoBitsPerSecond:3e6});
-  rc.ondataavailable=e=>e.data.size&&ch.push(e.data);rc.start();
-  vs.forEach(v=>v&&v.play());await sleep(3300);
-  await new Promise(r=>{rc.onstop=r;rc.stop()});
+  let out=null;
+  try{ // preferred: encode a clean, standard H.264 MP4 (metadata up front, fixed 30 fps) that chat apps accept
+    if(window.VideoEncoder&&window.VideoFrame&&window.Mp4Muxer){
+      const W=cv2.width,H=cv2.height,cfg={codec:'avc1.640028',width:W,height:H,bitrate:3e6,framerate:30};
+      if((await VideoEncoder.isConfigSupported(cfg)).supported){
+        const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory'});
+        const enc=new VideoEncoder({output:(q,m)=>mux.addVideoChunk(q,m),error:e=>console.error(e)});
+        enc.configure(cfg);vs.forEach(v=>{if(v){v.currentTime=0;v.play().catch(()=>{})}});
+        const t0=performance.now();
+        for(let n=0;n<100;n++){ // about 3.3 seconds
+          const f=new VideoFrame(cv2,{timestamp:n*33333});enc.encode(f,{keyFrame:n%30==0});f.close();
+          await sleep(Math.max(0,t0+(n+1)*1000/30-performance.now()));
+        }
+        await enc.flush();mux.finalize();out=new Blob([mux.target.buffer],{type:'video/mp4'});
+      }
+    }
+  }catch(e){console.error(e);out=null}
+  let fname='boothmates-live-'+Date.now()+'.mp4';
+  if(!out){ // fallback: the browser's own recorder
+    const mt=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),ch=[];
+    if(!mt||!mt.startsWith('video/mp4'))note('This browser can only save WebM, which some chat apps won’t accept. Use Chrome, Edge or Safari for an MP4.');
+    const rc=new MediaRecorder(cv2.captureStream(30),{...(mt?{mimeType:mt}:{}),videoBitsPerSecond:3e6});
+    rc.ondataavailable=e=>e.data.size&&ch.push(e.data);rc.start();
+    vs.forEach(v=>{if(v){v.currentTime=0;v.play().catch(()=>{})}});await sleep(3300);
+    await new Promise(r=>{rc.onstop=r;rc.stop()});
+    const mp4=(rc.mimeType||'').includes('mp4');
+    out=new Blob(ch,{type:mp4?'video/mp4':(rc.mimeType||'video/webm')});fname=fname.replace('.mp4',mp4?'.mp4':'.webm');
+  }
   vs.forEach(v=>v&&v.remove());liveV=null;rec2=false;$('sl').disabled=$('sv').disabled=false;lpSync();
-  const mp4=(rc.mimeType||'').includes('mp4');
-  dl(new Blob(ch,{type:mp4?'video/mp4':(rc.mimeType||'video/webm')}),'boothmates-live-'+Date.now()+'.'+(mp4?'mp4':'webm'));
+  dl(out,fname);
 };
 
 /* ---------- camera, mic, voice chat ---------- */
