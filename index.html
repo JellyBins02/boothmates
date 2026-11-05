@@ -38,12 +38,36 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
 .th{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;border:3px solid var(--ln)}
 .th.on{border-color:var(--ac)}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
-.th.pk img{cursor:pointer}
+.th img{cursor:pointer}
 .th b{position:absolute;left:3px;top:3px;font-size:.72rem;background:#000b;border-radius:6px;padding:0 6px}
 .rt{padding:4px;border:0;border-radius:8px;background:var(--ln);color:var(--ink);font:inherit;font-size:.75rem;cursor:pointer}
 .rt:disabled{opacity:.4}
 .hv{position:fixed;left:-9999px;width:2px}
-@media(max-width:860px){#room{grid-template-columns:1fr;padding:12px}#cd{font-size:6rem}}
+#stp{display:flex;gap:6px;margin-bottom:12px}
+#stp span{flex:1;text-align:center;font-size:.75rem;padding:6px 4px;border-radius:8px;background:var(--bg);color:var(--mu);font-weight:700}
+#stp span.on{background:var(--ac);color:#1b1228}
+#stp span.dn{color:var(--ink)}
+#guide{background:var(--bg);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+#guide summary{cursor:pointer;font-weight:800}
+#guide ol{margin:8px 0 0;padding-left:20px;color:var(--mu);font-size:.9rem}
+#guide li{margin-bottom:4px}
+#pv{position:fixed;inset:0;background:#000c;z-index:20;display:grid;place-items:center;padding:16px}
+.pvb{background:var(--pn);border-radius:16px;padding:14px;max-width:min(92vw,720px);width:100%}
+.pvb h2{margin:0 0 8px}
+#pvm img,#pvm video{width:100%;max-height:60vh;object-fit:contain;border-radius:8px;display:block;margin:10px 0;background:#000}
+#bar{display:none}
+@media(max-width:860px){
+  #room{display:block;padding:10px 10px 100px}
+  .stage{position:sticky;top:0;z-index:6;margin:0 0 12px;padding:8px}
+  canvas{width:auto;max-width:100%;max-height:40vh;margin:0 auto}
+  aside{margin-bottom:12px}
+  #cd{font-size:5rem}
+  #bar{display:flex;gap:8px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--pn);padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:2px solid var(--ln)}
+  #bar:empty{display:none}
+  #bar .b{margin:0;flex:1}
+  #bar select{width:auto;margin:0;flex:0 0 auto}
+  #bar .t{color:var(--mu);font-size:.85rem;flex:1}
+}
 </style>
 </head>
 <body>
@@ -64,6 +88,8 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
 <main id="room" hidden>
   <section class="stage"><canvas id="cv"></canvas><canvas id="cv2" hidden></canvas><div id="cd"></div><div id="flash"></div></section>
   <aside>
+    <div id="stp"></div>
+    <details id="guide" open><summary id="gsum"></summary><ol id="gl"></ol></details>
     <label>Room code (max 4 people)<input type="text" id="roomcode" readonly></label>
     <label>Invite link<input type="text" id="link" readonly></label>
     <div class="row"><button class="b s" id="copyc">Copy code</button><button class="b s" id="copy">Copy link</button></div>
@@ -99,11 +125,12 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
 
     <div id="pArr" hidden>
       <h2>Place the photos</h2>
-      <p class="hint">Click a spot in the frame, then a shot (or a shot, then a spot). Everyone can place photos. Only the owner can swap two spots.</p>
+      <p class="hint">Only the owner places photos and changes their order. Everyone sees the frame update live.</p>
       <button class="b s ho" id="toFrame2">Back to frame design</button>
     </div>
 
     <div id="pSave" hidden>
+      <button class="b s" id="lpb">Preview live photo</button>
       <button class="b" id="sv">Save photo</button>
       <button class="b s" id="sl">Save live photo</button>
     </div>
@@ -113,6 +140,11 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
     <p class="hint" id="nos">Up to 8 shots appear here for everyone.</p>
   </aside>
 </main>
+
+<div id="pv" hidden><div class="pvb"><h2 id="pvt">Shot</h2>
+  <div class="row"><button class="b s" id="pvS">Snap</button><button class="b s" id="pvL">Live</button></div>
+  <div id="pvm"></div><button class="b" id="pvX">Close</button></div></div>
+<div id="bar"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -200,7 +232,7 @@ function setF(key,val){S.F={...S.F,[key]:val};push({F:S.F})}
 function setAsg(a){S.asg=a;push({asg:a})}
 function setPhase(p){if(!isHost)return;S.phase=p;sel=selCell=pickShot=-1;bcast()}
 cv2.onclick=e=>{
-  if(S.phase!='arrange')return;
+  if(S.phase!='arrange'||!isHost)return;
   const r=cv2.getBoundingClientRect(),px=(e.clientX-r.left)*cv2.width/r.width,py=(e.clientY-r.top)*cv2.height/r.height;
   const i=mrects.findIndex(([x,y])=>px>=x&&px<=x+mw&&py>=y&&py<=y+mh);
   if(i<0)return;
@@ -210,7 +242,7 @@ cv2.onclick=e=>{
   else selCell=i;
 };
 function pick(i){
-  if(S.phase!='arrange')return;
+  if(S.phase!='arrange'||!isHost)return;
   if(selCell>=0){const a=S.asg.slice();a[selCell]=i;selCell=-1;pickShot=-1;setAsg(a)}else pickShot=pickShot==i?-1:i;
   renderShots();
 }
@@ -224,12 +256,13 @@ function renderShots(){
   shots.forEach((s,i)=>{
     const w=document.createElement('div'),d=document.createElement('div'),im=new Image();
     w.className='tw';d.className='th'+(i==pickShot?' on':'')+(S.phase=='arrange'?' pk':'');
-    d.innerHTML=`<b>${i+1}${s.vid?' ▶':''}</b>`;im.src=s.url;im.alt='Shot '+(i+1);im.onclick=()=>pick(i);d.append(im);w.append(d);
+    d.innerHTML=`<b>${i+1}${s.vid?' ▶':''}</b>`;im.src=s.url;im.alt='Shot '+(i+1);im.onclick=()=>isHost&&S.phase=='arrange'?pick(i):preview(i,'snap');d.append(im);w.append(d);
+    {const v=document.createElement('button');v.className='rt';v.textContent='View';v.onclick=()=>preview(i,'snap');w.append(v)}
     if(canRetake){const b=document.createElement('button');b.className='rt';b.textContent='Retake';b.disabled=busy;b.onclick=()=>snap(i);w.append(b)}
     sh.append(w);
   });
   $('cnt').textContent=shots.length+'/'+MAX;$('nos').hidden=shots.length>0;
-  $('snap').disabled=busy||shots.length>=MAX;$('toFrame').disabled=busy||!shots.length;
+  $('snap').disabled=busy||shots.length>=MAX;$('toFrame').disabled=busy||!shots.length;bar();
 }
 function ui(){
   const p=S.phase,sh=p=='shoot';
@@ -238,10 +271,71 @@ function ui(){
   $('pFrame').hidden=p!='frame';$('pArr').hidden=p!='arrange';$('pSave').hidden=sh;
   document.querySelectorAll('.ho').forEach(e=>e.hidden=!isHost);
   ['lay:layout','frm:frame','c1:c1','c2:c2'].forEach(q=>{const[i,key]=q.split(':');if(document.activeElement!==$(i))$(i).value=S.F[key]});
-  renderShots();
+  guide();lpSync();renderShots();
 }
 $('toFrame').onclick=()=>setPhase('frame');$('toArr').onclick=()=>setPhase('arrange');
 $('toShoot').onclick=()=>setPhase('shoot');$('toFrame2').onclick=()=>setPhase('frame');
+
+/* ---------- guide, previews, mobile action bar ---------- */
+const GUIDE={
+ shoot:{h:'Step 1 of 3: Take photos',
+  o:['Share the room code or link so up to 3 friends can join. Everyone shows up side by side.','To change who sits where, tap one camera, then tap another.','Pick a timer (or “On click”) and press Snap photo. You can take up to 8. Use Retake under a shot to redo it.','Everyone can tap View under a shot to see the snap or its live version.','Happy with your shots? Press Done, choose frame.'],
+  g:['You’re in! Everyone’s camera shows side by side.','The owner takes the photos, so get ready to pose.','New shots appear under Shots. Tap View to see the snap or the live version.','Use Mute and Deafen for voice chat.','The owner moves everyone to the next step.']},
+ frame:{h:'Step 2 of 3: Pick the frame',
+  o:['Pick a layout. This decides how many photos the frame holds.','Pick a design and two colors (color 1 is the background, color 2 is the shapes).','Everyone can change the design too, so talk it over on voice chat.','When everyone agrees, press Next: place photos.'],
+  g:['Pick a layout, design and colors if you have an idea. Everyone sees changes live.','Use voice chat to agree on a look with the owner.','The owner presses Next when you’re ready.']},
+ arrange:{h:'Step 3 of 3: Place photos and save',
+  o:['Tap a spot in the frame, then tap a shot (or a shot, then a spot) to place it.','To change the order, tap one spot, then tap another spot to swap them.','Tap Preview live photo to see how the moving version looks.','Everyone can save with Save photo or Save live photo.'],
+  g:['The owner is placing the photos. You’ll see the frame update live.','Tap Preview live photo to see the moving version, or View under a shot to see it bigger.','When the frame looks right, tap Save photo or Save live photo.']}
+};
+function guide(){
+  const p=S.phase,G=GUIDE[p],i=['shoot','frame','arrange'].indexOf(p);
+  $('stp').innerHTML=['Take photos','Pick frame','Place & save'].map((t,j)=>`<span class="${j==i?'on':j<i?'dn':''}">${j+1}. ${t}</span>`).join('');
+  $('gsum').textContent=G.h+(isHost?' · you are the owner':' · you are a guest');
+  $('gl').innerHTML=(isHost?G.o:G.g).map(t=>`<li>${t}</li>`).join('');
+}
+function preview(i,mode){
+  const s=shots[i];if(!s)return;const m=$('pvm'),live=mode=='live'&&!!s.vid;
+  $('pv').hidden=false;$('pv').dataset.i=i;m.innerHTML='';$('pvt').textContent='Shot '+(i+1);
+  $('pvL').disabled=!s.vid;$('pvS').classList.toggle('on',!live);$('pvL').classList.toggle('on',live);
+  if(live){const v=document.createElement('video');v.src=URL.createObjectURL(s.vid);v.autoplay=v.loop=v.muted=v.playsInline=true;v.onended=()=>{v.currentTime=0;v.play().catch(()=>{})};m.append(v);v.play().catch(()=>{})}
+  else{const im=new Image();im.src=s.url;im.alt='Shot '+(i+1);m.append(im)}
+}
+$('pvS').onclick=()=>preview(+$('pv').dataset.i,'snap');$('pvL').onclick=()=>preview(+$('pv').dataset.i,'live');
+$('pvX').onclick=()=>{$('pv').hidden=true;$('pvm').innerHTML=''};
+$('pv').onclick=e=>{if(e.target==$('pv'))$('pvX').onclick()};
+
+let lp=false,lpSig='';
+$('lpb').onclick=()=>{lp=!lp;$('lpb').textContent=lp?'Show still photo':'Preview live photo';lpSync()};
+function lpSync(){ // loops the live clips inside the frame preview
+  if(rec2)return;
+  if(!lp||S.phase=='shoot'){if(liveV){liveV.forEach(v=>v&&v.remove());liveV=null;lpSig=''}return}
+  const sig=JSON.stringify([S.F.layout,S.asg,shots.map(x=>x&&x.url)]);
+  if(sig==lpSig&&liveV)return;
+  lpSig=sig;if(liveV)liveV.forEach(v=>v&&v.remove());
+  const n=LAYOUTS[S.F.layout][0]*LAYOUTS[S.F.layout][1],vs=[];
+  for(let i=0;i<n;i++){const x=shots[S.asg[i]];if(x&&x.vid){
+    const v=document.createElement('video');v.className='hv';v.muted=true;v.playsInline=true;v.src=URL.createObjectURL(x.vid);
+    v.onended=()=>{v.currentTime=0;v.play().catch(()=>{})};document.body.append(v);v.play().catch(()=>{});vs[i]=v}}
+  liveV=vs;
+}
+function bar(){ // mobile bottom bar: the main action stays in reach while the camera stays on screen
+  const b=$('bar'),p=S.phase;b.innerHTML='';
+  const add=(t,fn,cls,dis)=>{const e=document.createElement('button');e.className='b '+(cls||'');e.textContent=t;e.onclick=fn;e.disabled=!!dis;b.append(e)};
+  const txt=t=>{const e=document.createElement('span');e.className='t';e.textContent=t;b.append(e)};
+  if(p=='shoot'){
+    if(isHost){
+      const sel=document.createElement('select');sel.setAttribute('aria-label','Timer');sel.innerHTML=$('tm').innerHTML;sel.value=$('tm').value;sel.onchange=()=>{$('tm').value=sel.value};b.append(sel);
+      add(busy?'Taking…':'Snap photo',()=>snap(),'',busy||shots.length>=MAX);add('Done',()=>setPhase('frame'),'s',busy||!shots.length);
+    }else txt('The owner takes the photos. Tap View on any shot to preview it.');
+  }else if(p=='frame'){
+    if(isHost){add('Back',()=>setPhase('shoot'),'s');add('Next: place photos',()=>setPhase('arrange'))}
+    else txt('Adjust the design below if you like. The owner moves to the next step.');
+  }else{
+    if(isHost)add('Back',()=>setPhase('frame'),'s');
+    add('Save photo',()=>$('sv').click());add('Save live',()=>$('sl').click(),'s');
+  }
+}
 
 /* ---------- saving ---------- */
 function dl(b,fn){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
@@ -249,6 +343,7 @@ $('sv').onclick=()=>{const keep=selCell;selCell=-1;drawMk();cv2.toBlob(b=>dl(b,'
 $('sl').onclick=async()=>{
   const n=LAYOUTS[S.F.layout][0]*LAYOUTS[S.F.layout][1],idx=[...Array(n).keys()].filter(i=>shots[S.asg[i]]&&shots[S.asg[i]].vid);
   if(!idx.length){note('None of the shots in this frame have a live clip.');return}
+  if(liveV){liveV.forEach(v=>v&&v.remove());liveV=null;lpSig=''}
   rec2=true;$('sl').disabled=$('sv').disabled=true;const vs=[];
   for(const i of idx){
     const v=document.createElement('video');v.className='hv';v.preload='auto';v.muted=true;v.playsInline=true;v.src=URL.createObjectURL(shots[S.asg[i]].vid);document.body.append(v);
@@ -260,7 +355,7 @@ $('sl').onclick=async()=>{
   rc.ondataavailable=e=>e.data.size&&ch.push(e.data);rc.start();
   vs.forEach(v=>v&&v.play());await sleep(3300);
   await new Promise(r=>{rc.onstop=r;rc.stop()});
-  vs.forEach(v=>v&&v.remove());liveV=null;rec2=false;$('sl').disabled=$('sv').disabled=false;
+  vs.forEach(v=>v&&v.remove());liveV=null;rec2=false;$('sl').disabled=$('sv').disabled=false;lpSync();
   dl(new Blob(ch,{type:rc.mimeType}),'boothmates-live-'+Date.now()+'.'+(rc.mimeType.includes('mp4')?'mp4':'webm'));
 };
 
@@ -350,7 +445,6 @@ function setup(id){
         conns[id]=x;bcast();raw.forEach((r,i)=>x.send({t:'shot',i,...r}));
       }else if(m.t=='upd'){
         if(m.F&&S.phase=='frame')S.F=m.F;
-        if(m.asg&&S.phase=='arrange')S.asg=m.asg;
         bcast();
       }
     });
