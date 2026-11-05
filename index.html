@@ -22,13 +22,30 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .b.s{background:var(--ln);color:var(--ink);font-weight:700}
 .b.on{background:#ffd1dc;color:#4a1030}
 #msg{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#ffd1dc;color:#4a1030;padding:8px 16px;border-radius:10px;z-index:9;font-weight:700;max-width:92vw;text-align:center}
-#room{display:grid;grid-template-columns:1fr 340px;gap:20px;padding:20px;max-width:1300px;margin:0 auto}
-.stage{position:relative;background:var(--pn);border-radius:16px;padding:14px;align-self:start}
-canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 10px 40px #0006}
+/* themed scrollbars */
+:root{--sb:#7a5fb0}
+*{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sb);border-radius:10px;border:2px solid var(--pn)}
+::-webkit-scrollbar-thumb:hover{background:var(--ac)}
+body.in-room{height:100dvh;overflow:hidden}
+#room{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);gap:20px;padding:20px;max-width:1400px;margin:0 auto;height:100dvh}
+.side-stack{display:grid;grid-template-rows:minmax(170px,30%) minmax(0,1fr);gap:12px;min-height:0}
+#chat{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px;display:flex;flex-direction:column;min-height:0;gap:8px}
+#chat h2{margin:0;font-size:1rem}
+#chatlog{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:10px;padding:8px}
+.chatline{margin:0 0 7px;overflow-wrap:anywhere;font-size:.88rem}
+.chatline b{color:var(--ac);margin-right:5px}
+#chatform{display:flex;gap:7px}
+#chatinput{flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:2px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit}
+#chatform button{width:auto;margin:0;padding:8px 14px}
+.stage{position:relative;background:var(--pn);border-radius:16px;padding:14px;display:flex;justify-content:center;align-items:center;min-height:0}
+canvas{display:block;border-radius:6px;box-shadow:0 10px 40px #0006}
 #cv{cursor:pointer}
 #cd{position:absolute;inset:0;display:grid;place-items:center;font-size:12rem;font-weight:800;color:#fff;text-shadow:0 4px 30px #000a;pointer-events:none}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .4s;pointer-events:none;border-radius:16px}
-aside{background:var(--pn);border-radius:16px;padding:18px;align-self:start}
+aside{background:var(--pn);border-radius:16px;padding:18px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 input[type=file]{width:100%;margin-top:4px;color:var(--mu);font:inherit;font-size:.85rem}
 input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--ln);border-radius:10px;background:var(--bg);padding:2px}
@@ -58,10 +75,11 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
 #pvm img,#pvm video{width:100%;max-height:60vh;object-fit:contain;border-radius:8px;display:block;margin:10px 0;background:#000}
 #bar{display:none}
 @media(max-width:860px){
-  #room{display:block;padding:10px 10px 100px}
-  .stage{position:sticky;top:0;z-index:6;margin:0 0 12px;padding:8px}
-  canvas{width:auto;max-width:100%;max-height:40vh;margin:0 auto}
-  aside{margin-bottom:12px}
+  #room{display:flex;flex-direction:column;gap:10px;padding:10px;overflow-y:auto}
+  .stage{flex:0 0 42dvh;padding:8px}
+  .side-stack{display:flex;flex-direction:column;flex:1 0 auto;min-height:0;gap:10px}
+  #chat{flex:0 0 190px;padding:12px}
+  aside{flex:1 0 auto;min-height:300px;padding:14px 14px 110px}
   #cd{font-size:5rem}
   #bar{display:flex;gap:8px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--pn);padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:2px solid var(--ln)}
   #bar:empty{display:none}
@@ -88,6 +106,15 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
 
 <main id="room" hidden>
   <section class="stage"><canvas id="cv"></canvas><canvas id="cv2" hidden></canvas><div id="cd"></div><div id="flash"></div></section>
+  <div class="side-stack">
+  <section id="chat" aria-label="Room chat">
+    <h2>Room chat</h2>
+    <div id="chatlog" role="log" aria-live="polite"><p class="hint">Messages from everyone in the room will appear here.</p></div>
+    <form id="chatform">
+      <input id="chatinput" type="text" maxlength="500" placeholder="Type a message…" autocomplete="off" aria-label="Chat message">
+      <button class="b" type="submit">Send</button>
+    </form>
+  </section>
   <aside>
     <div id="stp"></div>
     <details id="guide" open><summary id="gsum"></summary><ol id="gl"></ol></details>
@@ -144,6 +171,7 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
     <div id="shots"></div>
     <p class="hint" id="nos">Up to 8 shots appear here for everyone.</p>
   </aside>
+  </div>
 </main>
 
 <div id="pv" hidden><div class="pvb"><h2 id="pvt">Shot</h2>
@@ -168,7 +196,7 @@ const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:
 let S={phase:'shoot',order:[],alias:{},F:{layout:'strip',frame:'hearts',c1:'#ffd1dc',c2:'#ff4d79'},asg:Array(MAX).fill(null)};
 let peer,me,ready=false,isHost=false,hostConn,joining=false,tries=0,conns={},calls={},vids={},gone={},stream,name,noMic=false;
 let sel=-1,rects=[],busy=false,shots=[],raw=[],selCell=-1,pickShot=-1,liveV=null,rec2=false,mrects=[],mw=0,mh=0,muted=false,deaf=false,wl;
-let hid=location.hash.slice(1),synced=false,att=0,bgImg=null,bgRaw=null;
+let hid=location.hash.slice(1),synced=false,att=0,bgImg=null,bgRaw=null,chatHistory=[];
 const cv=$('cv'),c=cv.getContext('2d'),cv2=$('cv2'),k=cv2.getContext('2d');
 
 function note(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>m.hidden=true,5000)}
@@ -205,12 +233,21 @@ function drawGroup(){
   c.fillStyle='#f3eef7';c.fillRect(0,0,L.w,L.h);rects=L.p;
   ids.forEach((id,i)=>{
     const[x,y]=L.p[i],v=vids[id];
-    if(v&&v.videoWidth)put(c,v,v.videoWidth,v.videoHeight,x,y,CW,CH,'fill');else ph(c,'Connecting…',x,y,CW,CH);
+    if(v&&v.videoWidth){
+      // Mirror live camera tiles like a familiar selfie preview; still photos remain unflipped.
+      c.save();c.translate(x+CW,y);c.scale(-1,1);put(c,v,v.videoWidth,v.videoHeight,0,0,CW,CH,'fill');c.restore();
+    }else ph(c,'Connecting…',x,y,CW,CH);
     if(ids.length>1&&S.alias[id]){c.font='700 22px sans-serif';c.textAlign='left';c.shadowColor='#000b';c.shadowBlur=6;c.fillStyle='#fff';c.fillText(S.alias[id],x+12,y+CH-14);c.shadowBlur=0}
     if(i==sel){c.strokeStyle='#ff7a45';c.lineWidth=8;c.strokeRect(x+4,y+4,CW-8,CH-8)}
   });
   const st=busy?'':stat();
   if(st){c.font='700 18px sans-serif';c.textAlign='left';c.fillStyle='#1b1228ee';c.fillRect(10,10,Math.min(c.measureText(st).width+28,L.w-20),38);c.fillStyle='#fff';c.fillText(st,24,35)}
+}
+let fk='';
+function fitCv(){ // scale the visible canvas to fill its box without ever overflowing the screen
+  const cvs=cv.hidden?cv2:cv,st=cvs.parentElement,pad=innerWidth<=860?16:28,aw=st.clientWidth-pad,ah=st.clientHeight-pad;
+  const key=[cvs.id,cvs.width,cvs.height,aw,ah].join();if(key==fk)return;fk=key;
+  const r=cvs.width/cvs.height,w=Math.max(50,Math.min(aw,ah*r));cvs.style.width=w+'px';cvs.style.height=w/r+'px';
 }
 function stat(){
   if(!ready)return'';
@@ -446,6 +483,33 @@ async function revive(){ // phones can end the camera/mic when the app is in the
 }
 async function lock(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
 
+/* ---------- room text chat ---------- */
+function addChatMessage(msg){
+  const log=$('chatlog');
+  const empty=log.querySelector('.hint');if(empty)empty.remove();
+  const line=document.createElement('p');line.className='chatline';
+  const who=document.createElement('b');who.textContent=String(msg.name||'Guest')+':';
+  const body=document.createElement('span');body.textContent=String(msg.text||'');
+  line.append(who,body);log.append(line);log.scrollTop=log.scrollHeight;
+}
+function receiveChat(msg){
+  if(!msg||typeof msg.text!=='string'||!msg.text.trim())return;
+  const clean={name:String(msg.name||'Guest').slice(0,16),text:msg.text.trim().slice(0,500)};
+  chatHistory.push(clean);if(chatHistory.length>100)chatHistory.shift();addChatMessage(clean);
+}
+function sendChat(text){
+  const clean=String(text||'').trim().slice(0,500);if(!clean||!ready)return;
+  const msg={name:name||'Guest',text:clean};
+  if(isHost){
+    receiveChat(msg);Object.values(conns).forEach(x=>x.open&&x.send({t:'chat',msg}));
+  }else if(hostConn&&hostConn.open)hostConn.send({t:'chat',msg});
+  else note('Chat is reconnecting. Please try again.');
+}
+$('chatform').addEventListener('submit',e=>{
+  e.preventDefault();const input=$('chatinput');const value=input.value.trim();
+  if(!value)return;sendChat(value);input.value='';
+});
+
 /* ---------- networking (PeerJS; the room owner is the host) ---------- */
 function mkVid(s,remote){
   const v=document.createElement('video');v.className='hv';v.srcObject=s;v.muted=remote?deaf:true;v.playsInline=true;document.body.append(v);
@@ -479,6 +543,8 @@ function joinHost(){
     else if(m.t=='cd')cd(m.n);
     else if(m.t=='shot')setShot(m.i,m.img,m.vid,m.mime);
     else if(m.t=='bg')setBg(m.buf);
+    else if(m.t=='chat')receiveChat(m.msg);
+    else if(m.t=='chatHistory'){chatHistory=[];$('chatlog').innerHTML='';m.messages.forEach(receiveChat)}
     else if(m.t=='full'){note('This room is full (4 people max).');setTimeout(()=>location.reload(),2500)}
   });
   x.on('close',()=>{if(hostConn===x){joining=false;synced=false;note('Connection lost. Reconnecting…')}});
@@ -488,11 +554,11 @@ function setup(id){
   peer.on('open',pid=>{
     me=pid;
     if(!ready){
-      ready=true;vids[me]=mkVid(stream,false);$('home').hidden=true;$('room').hidden=false;
+      ready=true;vids[me]=mkVid(stream,false);$('home').hidden=true;$('room').hidden=false;document.body.classList.add('in-room');
       $('link').value=location.origin+location.pathname+'#'+(hid||me);$('roomcode').value=hid||me;
       if(!hid){isHost=true;S.order=[me];S.alias[me]=name}else joinHost();
       applyAudio();ui();lock();
-      (function loop(){if(S.phase=='shoot')drawGroup();else if(shots.length)drawMk();requestAnimationFrame(loop)})();
+      (function loop(){if(S.phase=='shoot')drawGroup();else if(shots.length)drawMk();fitCv();requestAnimationFrame(loop)})();
     }else if(!isHost)joinHost();
   });
   peer.on('call',x=>{x.answer(stream);hook(x)});
