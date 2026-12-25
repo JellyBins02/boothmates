@@ -233,37 +233,37 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
   #bar .t{color:var(--mu);font-size:.8rem;flex:1}
 }
 
-/* ===== Boothmates responsive panel layout ===== */
-#room{display:grid;grid-template-columns:minmax(0,7fr) minmax(280px,3fr);grid-template-rows:10% 25% 25% 10% 30%;gap:8px;padding:8px;max-width:none;height:100dvh;}
-.side-stack{display:contents}
-#workflow-panel{grid-column:1;grid-row:1;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:8px 12px;min-height:0;overflow:hidden}
-#camera-panel{grid-column:1;grid-row:2/5;position:relative;min-height:0}
-#chat{grid-column:2;grid-row:1/3;min-height:0}
-#captured-panel{grid-column:2;grid-row:3/5;min-height:0;overflow:auto;overscroll-behavior:contain}
-#utility-panels{grid-column:1/3;grid-row:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-height:0}
+/* ===== Responsive desktop + mobile composition ===== */
+#room{display:grid;grid-template-columns:minmax(0,7fr) minmax(280px,3fr);grid-template-rows:10% 25% 35% 30%;gap:8px;padding:8px;max-width:none;height:100dvh;min-height:0;overflow:hidden}
+#workflow-panel{grid-column:1;grid-row:1;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:8px 12px;min-width:0;min-height:0;overflow:hidden}
+#camera-panel{grid-column:1;grid-row:2/4;position:relative;min-width:0;min-height:0}
+#chat{grid-column:2;grid-row:1/3;min-width:0;min-height:0}
+#captured-panel{grid-column:2;grid-row:3;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:12px}
+#utility-panels{grid-column:1/3;grid-row:4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0;min-height:0}
 .utility-panel{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
 .utility-panel h2{margin:0 0 8px}
-#workflow-panel #stp{margin:0 0 6px}
-#workflow-panel #guide{margin:0;padding:4px 8px}
-#workflow-panel #guide ol{display:none}
+#workflow-panel #stp{margin:0 0 5px;gap:5px}
+#workflow-panel #stp span{padding:4px 3px;font-size:.7rem}
+#workflow-panel #guide{display:none}
+#instructions-panel #guide{display:block;margin:0;padding:8px 10px}
 #shots{grid-template-columns:repeat(2,minmax(0,1fr))}
-#mobile-nav{display:none}
 #bar{display:none}
+#mobile-nav{display:none}
 #roomcode,#link{user-select:all}
 #home #code[readonly]{opacity:.85;border-style:dashed}
+#shot-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#shot-pagination .b{width:auto;margin:0;padding:7px 10px}
 @media(max-width:860px){
- html,body{height:100%;min-height:0;overflow:hidden}
+ html,body{width:100%;height:100%;min-height:0;overflow:hidden}
  body.in-room{position:fixed;inset:0;height:100dvh;overflow:hidden}
  #room{display:block;position:fixed;inset:0;width:100%;height:100dvh;padding:0;overflow:hidden}
- #workflow-panel{position:fixed;z-index:14;top:0;left:7px;right:7px;height:clamp(66px,11dvh,88px);padding:5px 8px;border-radius:0 0 12px 12px}
- #workflow-panel #stp{margin-bottom:3px;gap:4px}
- #workflow-panel #stp span{font-size:.65rem;padding:3px 2px}
- #workflow-panel #guide{padding:0;margin:0;background:transparent}
- #workflow-panel #guide summary{font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #camera-panel{position:fixed;z-index:13;top:calc(clamp(66px,11dvh,88px) + 5px);left:7px;right:7px;width:auto;height:clamp(145px,25dvh,205px);padding:4px;border-radius:12px}
+ #workflow-panel{position:fixed;z-index:14;top:0;left:7px;right:7px;height:clamp(62px,10dvh,82px);padding:5px 8px;border-radius:0 0 12px 12px}
+ #workflow-panel #stp{margin:0;gap:4px}
+ #workflow-panel #stp span{font-size:.64rem;padding:4px 2px}
+ #camera-panel{position:fixed;z-index:13;top:calc(clamp(62px,10dvh,82px) + 5px);left:7px;right:7px;width:auto;height:clamp(140px,24dvh,195px);padding:4px;border-radius:12px}
  #camera-panel canvas{max-width:100%;max-height:100%;object-fit:contain}
  #cd{font-size:3rem}
- #chat,#captured-panel,.utility-panel{display:none;position:fixed;top:calc(clamp(66px,11dvh,88px) + clamp(145px,25dvh,205px) + 14px);left:8px;right:8px;bottom:calc(126px + env(safe-area-inset-bottom));width:auto;height:auto;min-height:0;margin:0;padding:12px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:14px}
+ #chat,#captured-panel,.utility-panel{display:none;position:fixed;z-index:10;top:calc(clamp(62px,10dvh,82px) + clamp(140px,24dvh,195px) + 13px);left:8px;right:8px;bottom:calc(112px + env(safe-area-inset-bottom));width:auto;height:auto;min-height:0;margin:0;padding:12px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:14px}
  #chat.mobile-active,#captured-panel.mobile-active,.utility-panel.mobile-active{display:flex;flex-direction:column}
  #chatlog{flex:1;min-height:70px;max-height:none}
  #captured-panel.mobile-active{display:block}
@@ -271,19 +271,19 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
  .th{aspect-ratio:4/3}
  .rt{font-size:.82rem;padding:7px}
  #utility-panels{display:block}
- #bar{display:flex;flex-direction:column;gap:7px;position:fixed;z-index:18;left:0;right:0;bottom:0;height:auto;min-height:116px;padding:7px 9px calc(7px + env(safe-area-inset-bottom));background:var(--pn);border-top:2px solid var(--ln)}
- #bar .action-row{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;width:100%}
+ #bar{display:flex;flex-direction:column;gap:7px;position:fixed;z-index:18;left:0;right:0;bottom:0;height:auto;min-height:104px;padding:7px 9px calc(7px + env(safe-area-inset-bottom));background:var(--pn);border-top:2px solid var(--ln)}
+ #bar .action-row{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;width:100%}
  #bar .nav-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
  #bar .nav-row button{display:flex;align-items:center;justify-content:center;min-width:0;height:40px;padding:5px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--mu);font-size:1.25rem}
  #bar .nav-row button[aria-current="page"]{background:var(--ac);border-color:var(--ac);color:#1b1228}
  #bar .b{margin:0;flex:0 1 auto;width:auto}
  #bar select{width:auto;max-width:34%;margin:0}
  #bar .camera-action{width:46px;height:46px;min-width:46px;padding:9px;display:inline-flex;align-items:center;justify-content:center}
- #bar .t{font-size:.72rem}
  #pShoot>.camera-action{display:none}
  #home{padding-top:8vh}
 }
 @media(min-width:861px){#shots{grid-template-columns:repeat(2,minmax(0,1fr))}#captured-panel{padding:12px}}
+
 
 </style>
 </head>
@@ -303,12 +303,7 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
 </main>
 
 <main id="room" hidden>
-  <nav id="mobile-nav" aria-label="Room sections">
-    <button type="button" data-scroll-target="camera-panel" aria-current="location"><span aria-hidden="true">▣</span>Camera</button>
-    <button type="button" data-scroll-target="captured-panel"><span aria-hidden="true">▧</span>Photos</button>
-    <button type="button" data-scroll-target="chat"><span aria-hidden="true">☰</span>Chat</button>
-    <button type="button" data-scroll-target="controls-content"><span aria-hidden="true">⚙</span>Controls</button>
-  </nav>
+  <nav id="mobile-nav" aria-label="Room sections" hidden></nav>
   <section class="stage" id="camera-panel"><canvas id="cv"></canvas><canvas id="cv2" hidden></canvas><div id="cd"></div><div id="flash"></div></section>
   <div class="side-stack">
   <section id="chat" aria-label="Room chat">
@@ -392,82 +387,8 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
   <div id="pvm"></div><button class="b" id="pvX">Close</button></div></div>
 <div id="bar"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
-/* ---------- final responsive panel composition ---------- */
-(function composePanels(){
-  const room=$('room'),stage=$('camera-panel'),stack=$('chat').parentElement,aside=stack.querySelector('aside'),controls=$('controls-content');
-  const workflow=document.createElement('section');workflow.id='workflow-panel';workflow.setAttribute('aria-label','Workflow');
-  workflow.append($('stp'),$('guide'));room.insertBefore(workflow,stage);
-  const utilities=document.createElement('div');utilities.id='utility-panels';
-  const makePanel=(id,title)=>{const panel=document.createElement('section');panel.className='utility-panel';panel.id=id;panel.setAttribute('aria-label',title);const h=document.createElement('h2');h.textContent=title;panel.append(h);utilities.append(panel);return panel};
-  const instructions=makePanel('instructions-panel','Instructions');
-  instructions.append($('gsum').cloneNode(true),$('gl').cloneNode(true));
-  const roomPanel=makePanel('room-panel','Room');
-  roomPanel.append(...Array.from(controls.children).filter(el=>el.matches('label, .row, .hint') && (el.textContent.includes('Room code')||el.textContent.includes('Invite link')||el.querySelector('#copyc,#copy,#share,#shMsn,#shWa,#shSms')||el.textContent.includes('read the code'))));
-  const voicePanel=makePanel('voice-panel','Voice chat');
-  const voiceHeading=Array.from(controls.querySelectorAll('h2')).find(h=>h.textContent.trim()==='Voice chat');
-  if(voiceHeading){voicePanel.append(voiceHeading);let n=voicePanel.nextSibling;}
-  const voiceRow=controls.querySelector('#mic')?.parentElement;if(voiceRow)voicePanel.append(voiceRow);
-  const unlock=$('unl');if(unlock)voicePanel.append(unlock);
-  const cameraPanel=makePanel('camera-controls-panel','Camera Controls');
-  ['pShoot','gst','pFrame','pArr','pSave'].forEach(id=>{const el=$(id);if(el)cameraPanel.append(el)});
-  room.append(utilities);
-  // Detach remaining controls (the workflow and utility controls now live in their own panels).
-  controls.querySelectorAll('label, .row, .hint, h2').forEach(el=>{if(!el.closest('#pShoot,#pFrame,#pArr,#pSave')){if(el.parentElement===controls)el.remove()}});
-  // Photos and chat become direct grid/panel children, while the old wrappers are discarded.
-  const chat=$('chat'),photos=$('captured-panel');room.append(chat,photos);
-  if(stack&&stack!==room)stack.remove();
-  if(aside&&aside.parentElement)aside.remove();
-  const nav=$('mobile-nav').cloneNode(false);nav.id='mobile-nav';
-  nav.innerHTML=[['chat','Chat','☷'],['captured-panel','Photos','▧'],['instructions-panel','Instructions','?'],['room-panel','Room','⌂'],['voice-panel','Voice','♫']].map(([id,label,icon])=>`<button type="button" data-panel="${id}" aria-label="${label}" title="${label}">${icon}</button>`).join('');
-  $('mobile-nav').replaceWith(nav);
-  nav.addEventListener('click',e=>{const b=e.target.closest('[data-panel]');if(!b)return;showMobilePanel(b.dataset.panel)});
-  window.showMobilePanel=showMobilePanel;
-  function showMobilePanel(id){
-    if(innerWidth>860)return;
-    ['chat','captured-panel','instructions-panel','room-panel','voice-panel','camera-controls-panel'].forEach(x=>$(x)?.classList.toggle('mobile-active',x===id));
-    nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.panel===id?'page':'false'));
-  }
-  window.addEventListener('resize',()=>{if(innerWidth>860){['chat','captured-panel','instructions-panel','room-panel','voice-panel','camera-controls-panel'].forEach(x=>$(x)?.classList.remove('mobile-active'))}else if(!nav.querySelector('[aria-current="page"]'))showMobilePanel('chat')});
-  window.addEventListener('orientationchange',()=>setTimeout(fitCv,100));
-  // Add explicit pagination; desktop shows four shots, mobile shows two.
-  const pager=document.createElement('div');pager.id='shot-pagination';pager.className='row';pager.style.marginTop='10px';pager.style.alignItems='center';pager.innerHTML='<button type="button" class="b s" id="shot-prev">Previous</button><span id="shot-page" class="hint" style="text-align:center">Page 1</span><button type="button" class="b s" id="shot-next">Next</button>';photos.append(pager);
-  $('shot-prev').onclick=()=>{shotPage=Math.max(0,shotPage-1);renderShots()};$('shot-next').onclick=()=>{const size=innerWidth<=860?2:4;shotPage=Math.min(Math.max(0,Math.ceil(shots.length/size)-1),shotPage+1);renderShots()};
-  // Initial mobile panel.
-  if(innerWidth<=860)showMobilePanel('chat');
-})();
-
-let shotPage=0;
-function renderShots(){
-  const sh=$('shots'),canRetake=isHost&&S.phase==='shoot';sh.innerHTML='';
-  const pageSize=innerWidth<=860?2:4,totalPages=Math.max(1,Math.ceil(shots.length/pageSize));shotPage=Math.min(shotPage,totalPages-1);
-  shots.slice(shotPage*pageSize,(shotPage+1)*pageSize).forEach((s,offset)=>{
-    const i=shotPage*pageSize+offset,w=document.createElement('div'),d=document.createElement('div'),im=new Image();
-    w.className='tw';d.className='th'+(i===pickShot?' on':'')+(S.phase==='arrange'?' pk':'');d.innerHTML=`<b>${i+1}${s.vid?' ▶':''}</b>`;im.src=s.url;im.alt='Shot '+(i+1);im.onclick=()=>isHost&&S.phase==='arrange'?pick(i):preview(i,'snap');d.append(im);w.append(d);
-    const v=document.createElement('button');v.className='rt';v.textContent='View';v.onclick=()=>preview(i,'snap');w.append(v);
-    if(canRetake){const r=document.createElement('button');r.className='rt';r.textContent='Retake';r.disabled=busy;r.onclick=()=>snap(i);w.append(r)}sh.append(w);
-  });
-  $('cnt').textContent=shots.length+'/'+MAX;$('nos').hidden=shots.length>0;
-  const page=$('shot-page'),prev=$('shot-prev'),next=$('shot-next');if(page)page.textContent=`Page ${shotPage+1} of ${totalPages}`;if(prev)prev.disabled=shotPage===0;if(next)next.disabled=shotPage>=totalPages-1;
-  $('snap').disabled=busy||shots.length>=MAX;$('toFrame').disabled=busy||!shots.length;bar();
-}
-
-function bar(){
-  const b=$('bar'),p=S.phase;b.innerHTML='';
-  const actions=document.createElement('div');actions.className='action-row';b.append(actions);
-  const add=(t,fn,cls,dis)=>{const e=document.createElement('button');e.className='b '+(cls||'');e.textContent=t;e.onclick=fn;e.disabled=!!dis;actions.append(e)};
-  const addCamera=(fn,dis)=>{const e=document.createElement('button');e.className='b camera-action';e.type='button';e.setAttribute('aria-label','Take photo');e.title='Take photo';e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h-4l-1.5 2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L14 4Z"/><circle cx="12" cy="12.5" r="3.5"/></svg>';e.onclick=fn;e.disabled=!!dis;actions.append(e)};
-  if(p==='shoot'&&isHost){const sel=document.createElement('select');sel.setAttribute('aria-label','Timer');sel.innerHTML=$('tm').innerHTML;sel.value=$('tm').value;sel.onchange=()=>{$('tm').value=sel.value};actions.append(sel);addCamera(()=>snap(),busy||shots.length>=MAX);add('Done',()=>setPhase('frame'),'s',busy||!shots.length)}
-  else if(p==='frame'&&isHost){add('Back',()=>setPhase('shoot'),'s');add('Next',()=>setPhase('arrange'))}
-  else if(p==='arrange'){if(isHost)add('Back',()=>setPhase('frame'),'s');add('Save photo',()=>$('sv').click());add('Save live',()=>$('sl').click(),'s')}
-  else if(!isHost&&p==='shoot'){const t=document.createElement('span');t.className='t';t.textContent='The owner takes the photos';actions.append(t)}
-  const nav=document.createElement('nav');nav.className='nav-row';nav.setAttribute('aria-label','Room sections');
-  [['chat','Chat','☷'],['captured-panel','Photos','▧'],['instructions-panel','Instructions','?'],['room-panel','Room','⌂'],['voice-panel','Voice','♫']].forEach(([id,label,icon])=>{const x=document.createElement('button');x.type='button';x.dataset.panel=id;x.textContent=icon;x.title=label;x.setAttribute('aria-label',label);x.onclick=()=>showMobilePanel(id);if($(id)?.classList.contains('mobile-active'))x.setAttribute('aria-current','page');nav.append(x)});
-  b.append(nav);
-}
-
-</script>
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js"></script>
 <script>
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -981,5 +902,50 @@ async function snap(ri){
 }
 $('snap').onclick=()=>snap();
 </script>
+
+<script>
+/* Arrange existing functional elements into responsive panels after app logic is loaded. */
+(function composePanels(){
+  const $=id=>document.getElementById(id),room=$('room'),controls=$('controls-content'),aside=controls.parentElement;
+  const panel=(id,title)=>{const el=document.createElement('section');el.id=id;el.className='utility-panel';el.setAttribute('aria-label',title);const h=document.createElement('h2');h.textContent=title;el.append(h);return el};
+  const workflow=document.createElement('section');workflow.id='workflow-panel';workflow.setAttribute('aria-label','Workflow');workflow.append($('stp'));room.insertBefore(workflow,$('camera-panel'));
+  const utilities=document.createElement('div');utilities.id='utility-panels';
+  const instructions=panel('instructions-panel','Instructions');instructions.append($('guide'));
+  const roomPanel=panel('room-panel','Room');
+  const voicePanel=panel('voice-panel','Voice chat');
+  const controlsPanel=panel('camera-controls-panel','Camera controls');
+  // Move room sharing controls without cloning IDs or losing event handlers.
+  ['roomcode','link'].forEach(id=>{const e=$(id);if(e)roomPanel.append(e.parentElement)});
+  ['copyc','copy','share','shMsn','shWa','shSms'].forEach(id=>{const e=$(id);if(e&&e.parentElement.parentElement===controls)roomPanel.append(e.parentElement)});
+  const roomHint=Array.from(controls.querySelectorAll(':scope > .hint')).find(e=>e.textContent.includes('read the code'));if(roomHint)roomPanel.append(roomHint);
+  const voiceTitle=Array.from(controls.querySelectorAll(':scope > h2')).find(e=>e.textContent.trim()==='Voice chat');if(voiceTitle)voicePanel.append(voiceTitle);
+  const micRow=$('mic')?.parentElement;if(micRow)voicePanel.append(micRow);
+  if($('unl'))voicePanel.append($('unl'));
+  ['pShoot','gst','pFrame','pArr','pSave'].forEach(id=>{const e=$(id);if(e)controlsPanel.append(e)});
+  // Any remaining phase-control explanatory text stays with the controls panel.
+  Array.from(controls.children).forEach(e=>{if(e!==$('guide')&&e.id!=='stp'&&!roomPanel.contains(e)&&!voicePanel.contains(e)&&!controlsPanel.contains(e))controlsPanel.append(e)});
+  utilities.append(instructions,roomPanel,voicePanel,controlsPanel);room.append(utilities);
+  room.append($('chat'),$('captured-panel'));
+  if(aside&&aside!==room)aside.remove();
+  const pager=document.createElement('div');pager.id='shot-pagination';pager.innerHTML='<button type="button" class="b s" id="shot-prev">Previous</button><span class="hint" id="shot-page">Page 1</span><button type="button" class="b s" id="shot-next">Next</button>';$('captured-panel').append(pager);
+  let page=0;
+  const oldRender=window.renderShots;
+  window.renderShots=function(){
+    const sh=$('shots');if(!sh)return;const size=innerWidth<=860?2:4,total=Math.max(1,Math.ceil(shots.length/size));page=Math.min(page,total-1);sh.innerHTML='';
+    const canRetake=isHost&&S.phase==='shoot';
+    shots.slice(page*size,(page+1)*size).forEach((s,off)=>{const i=page*size+off,w=document.createElement('div'),d=document.createElement('div'),im=new Image();w.className='tw';d.className='th'+(i===pickShot?' on':'')+(S.phase==='arrange'?' pk':'');d.innerHTML=`<b>${i+1}${s.vid?' ▶':''}</b>`;im.src=s.url;im.alt='Shot '+(i+1);im.onclick=()=>isHost&&S.phase==='arrange'?pick(i):preview(i,'snap');d.append(im);w.append(d);const v=document.createElement('button');v.className='rt';v.textContent='View';v.onclick=()=>preview(i,'snap');w.append(v);if(canRetake){const r=document.createElement('button');r.className='rt';r.textContent='Retake';r.disabled=busy;r.onclick=()=>snap(i);w.append(r)}sh.append(w)});
+    $('cnt').textContent=shots.length+'/'+MAX;$('nos').hidden=shots.length>0;$('shot-page').textContent=`Page ${page+1} of ${total}`;$('shot-prev').disabled=page===0;$('shot-next').disabled=page>=total-1;$('snap').disabled=busy||shots.length>=MAX;$('toFrame').disabled=busy||!shots.length;bar();
+  };
+  $('shot-prev').onclick=()=>{page=Math.max(0,page-1);renderShots()};$('shot-next').onclick=()=>{page++;renderShots()};
+  window.showMobilePanel=function(id){if(innerWidth>860)return;['chat','captured-panel','instructions-panel','room-panel','voice-panel'].forEach(x=>$(x).classList.toggle('mobile-active',x===id));document.querySelectorAll('#bar [data-panel]').forEach(b=>b.setAttribute('aria-current',b.dataset.panel===id?'page':'false'))};
+  const oldBar=window.bar;
+  window.bar=function(){const b=$('bar');b.innerHTML='';const actions=document.createElement('div');actions.className='action-row';b.append(actions);const add=(t,fn,cls,disabled)=>{const e=document.createElement('button');e.className='b '+(cls||'');e.textContent=t;e.onclick=fn;e.disabled=!!disabled;actions.append(e)};const camera=(fn,disabled)=>{const e=document.createElement('button');e.className='b camera-action';e.type='button';e.setAttribute('aria-label','Take photo');e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h-4l-1.5 2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L14 4Z"/><circle cx="12" cy="12.5" r="3.5"/></svg>';e.onclick=fn;e.disabled=!!disabled;actions.append(e)};const p=S.phase;if(p==='shoot'&&isHost){const sel=document.createElement('select');sel.setAttribute('aria-label','Timer');sel.innerHTML=$('tm').innerHTML;sel.value=$('tm').value;sel.onchange=()=>{$('tm').value=sel.value};actions.append(sel);camera(()=>snap(),busy||shots.length>=MAX);add('Done',()=>$('toFrame').click(),'s',busy||!shots.length)}else if(p==='frame'&&isHost){add('Back',()=>$('toShoot').click(),'s');add('Next',()=>$('toArr').click())}else if(p==='arrange'){if(isHost)add('Back',()=>$('toFrame2').click(),'s');add('Save photo',()=>$('sv').click());add('Save live',()=>$('sl').click(),'s')}else if(!isHost&&p==='shoot'){const t=document.createElement('span');t.className='t';t.textContent='The owner takes the photos';actions.append(t)}
+    const nav=document.createElement('nav');nav.className='nav-row';nav.setAttribute('aria-label','Room sections');[['chat','☰','Chat'],['captured-panel','▧','Photos'],['instructions-panel','?','Instructions'],['room-panel','⌂','Room'],['voice-panel','♫','Voice']].forEach(([id,ic,label])=>{const x=document.createElement('button');x.type='button';x.dataset.panel=id;x.textContent=ic;x.title=label;x.setAttribute('aria-label',label);x.onclick=()=>showMobilePanel(id);if($(id).classList.contains('mobile-active'))x.setAttribute('aria-current','page');nav.append(x)});b.append(nav)};
+  const code=new URLSearchParams(location.search).get('room')||new URLSearchParams(location.search).get('code');if(code){hid=code.trim().toLowerCase();$('code').value=hid;$('code').readOnly=true;$('jc').hidden=true;$('go').textContent='Join room'}
+  window.addEventListener('resize',()=>{if(innerWidth<=860){if(!document.querySelector('#bar [aria-current="page"]'))showMobilePanel('chat')}else document.querySelectorAll('.mobile-active').forEach(e=>e.classList.remove('mobile-active'));if(typeof fitCv==='function')fitCv()});
+  if(innerWidth<=860)showMobilePanel('chat');
+})();
+</script>
+
 </body>
 </html>
