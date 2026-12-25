@@ -180,17 +180,24 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
     scroll-margin-top:8px;
   }
   #chatlog{min-height:90px;max-height:190px}
-  aside{
-    display:flex;
-    flex-direction:column;
+  /* Flatten the desktop-only aside wrapper on mobile so its two sections
+     become independent siblings in the scroll stack. Desktop markup/layout stays intact. */
+  aside{display:contents}
+  #controls-content,
+  #captured-panel{
+    display:block;
     flex:0 0 auto;
+    min-width:0;
     min-height:0;
     padding:12px;
+    background:var(--pn);
+    border:1px solid var(--ln);
+    border-radius:16px;
     overflow:visible;
     overscroll-behavior:auto;
+    scroll-margin-top:8px;
   }
-  #controls-content,#captured-panel{scroll-margin-top:8px}
-  #captured-panel{margin-top:18px;padding-top:12px;border-top:1px solid var(--ln)}
+  #captured-panel{margin:0}
   #captured-panel h2{margin-top:0}
   #shots{grid-template-columns:repeat(4,minmax(0,1fr))}
   .camera-action{
