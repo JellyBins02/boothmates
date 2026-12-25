@@ -74,35 +74,156 @@ input[type=color]{width:100%;height:42px;margin-top:4px;border:2px solid var(--l
 .pvb h2{margin:0 0 8px}
 #pvm img,#pvm video{width:100%;max-height:60vh;object-fit:contain;border-radius:8px;display:block;margin:10px 0;background:#000}
 #bar{display:none}
-/* Mobile-only section navigation and natural page scrolling */
+/* Mobile-only fixed camera dock, scrollable content area and action dock */
 #mobile-nav{display:none}
 @media(max-width:860px){
-  html{min-height:100%;overflow-x:hidden;scroll-behavior:smooth}
-  body.in-room{height:auto;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  #room{display:flex;flex-direction:column;gap:10px;padding:10px 10px 120px;height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
-  #mobile-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:12;padding:8px;background:var(--bg);border-bottom:1px solid var(--ln);margin:-10px -10px 0;}
-  #mobile-nav button{min-width:0;padding:9px 4px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);color:var(--mu);font:700 .78rem/1.2 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-  #mobile-nav button[aria-current="location"]{background:var(--ac);border-color:var(--ac);color:#1b1228}
+  :root{
+    --mobile-nav-height:58px;
+    --mobile-camera-height:clamp(132px,20dvh,176px);
+    --mobile-action-space:calc(76px + env(safe-area-inset-bottom));
+  }
+  html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
+  body.in-room{
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+    position:fixed;
+    inset:0;
+  }
+  #room{
+    display:block;
+    position:relative;
+    width:100%;
+    max-width:none;
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+  }
+
+  /* Navigation and live camera remain visible while the content below scrolls. */
+  #mobile-nav{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px;
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    height:var(--mobile-nav-height);
+    z-index:15;
+    padding:7px 8px;
+    background:var(--bg);
+    border-bottom:1px solid var(--ln);
+  }
+  #mobile-nav button{
+    min-width:0;
+    padding:5px 3px;
+    border:1px solid var(--ln);
+    border-radius:9px;
+    background:var(--pn);
+    color:var(--mu);
+    font:700 .76rem/1.1 'Bricolage Grotesque',system-ui,sans-serif;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  #mobile-nav button[aria-current="location"]{
+    background:var(--ac);
+    border-color:var(--ac);
+    color:#1b1228;
+  }
   #mobile-nav button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-  #mobile-nav button span{display:block;font-size:1rem;margin-bottom:2px}
-  /* Keep the live camera at the top without letting it dominate the mobile screen. */
-  .stage{flex:0 0 clamp(170px,26dvh,230px);height:clamp(170px,26dvh,230px);min-height:170px;max-height:230px;padding:6px;scroll-margin-top:72px}
-  .side-stack{display:flex;flex-direction:column;flex:1 0 auto;min-height:0;gap:10px}
-  #chat{flex:0 0 auto;min-height:250px;padding:12px;scroll-margin-top:72px}
-  #chatlog{min-height:110px;max-height:260px}
-  aside{display:flex;flex-direction:column;flex:1 0 auto;min-height:0;padding:14px;overflow:visible;overscroll-behavior:auto}
-  #controls-content,#captured-panel{scroll-margin-top:72px}
-  #captured-panel{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln)}
+  #mobile-nav button span{display:block;font-size:.95rem;margin-bottom:2px}
+
+  .stage{
+    position:fixed;
+    z-index:14;
+    top:var(--mobile-nav-height);
+    left:8px;
+    right:8px;
+    width:auto;
+    height:var(--mobile-camera-height);
+    min-height:0;
+    max-height:none;
+    padding:5px;
+    border-radius:12px;
+  }
+  .stage canvas{max-width:100%;max-height:100%;object-fit:contain}
+  #cd{font-size:3.5rem}
+
+  /* Only this middle region scrolls; camera and action docks stay pinned. */
+  .side-stack{
+    position:fixed;
+    top:calc(var(--mobile-nav-height) + var(--mobile-camera-height) + 8px);
+    right:0;
+    bottom:var(--mobile-action-space);
+    left:0;
+    display:flex;
+    flex-direction:column;
+    flex:initial;
+    gap:10px;
+    min-height:0;
+    padding:0 9px 12px;
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;
+    scrollbar-width:thin;
+  }
+  #chat{
+    flex:0 0 auto;
+    min-height:220px;
+    padding:11px;
+    scroll-margin-top:8px;
+  }
+  #chatlog{min-height:90px;max-height:190px}
+  aside{
+    display:flex;
+    flex-direction:column;
+    flex:0 0 auto;
+    min-height:0;
+    padding:12px;
+    overflow:visible;
+    overscroll-behavior:auto;
+  }
+  #controls-content,#captured-panel{scroll-margin-top:8px}
+  #captured-panel{margin-top:18px;padding-top:12px;border-top:1px solid var(--ln)}
   #captured-panel h2{margin-top:0}
   #shots{grid-template-columns:repeat(4,minmax(0,1fr))}
-  #cd{font-size:4rem}
-  .camera-action{width:48px;height:48px;min-width:48px;padding:10px;margin:6px 0 0;display:inline-flex;align-items:center;justify-content:center}
-  .camera-action svg{width:25px;height:25px;display:block}
-  #bar{display:flex;gap:8px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:13;background:var(--pn);padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:2px solid var(--ln)}
+  .camera-action{
+    width:46px;
+    height:46px;
+    min-width:46px;
+    padding:9px;
+    margin:0;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .camera-action svg{width:24px;height:24px;display:block}
+  #pShoot>.camera-action{display:none}
+
+  #bar{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    z-index:16;
+    min-height:64px;
+    background:var(--pn);
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    border-top:2px solid var(--ln);
+  }
   #bar:empty{display:none}
   #bar .b{margin:0;flex:1}
-  #bar select{width:auto;margin:0;flex:0 0 auto}
-  #bar .t{color:var(--mu);font-size:.85rem;flex:1}
+  #bar select{width:auto;min-width:0;max-width:38%;margin:0;flex:0 1 auto}
+  #bar .t{color:var(--mu);font-size:.8rem;flex:1}
 }
 </style>
 </head>
@@ -242,15 +363,18 @@ if(navigator.share)$('share').hidden=false;
 const mobileNav=$('mobile-nav');
 let navTick=false;
 function setMobileNavActive(){
-  if(innerWidth>860||$('room').hidden)return;
+  if(innerWidth>860||$('room').hidden){navTick=false;return}
   const buttons=[...mobileNav.querySelectorAll('[data-scroll-target]')];
-  const marker=(mobileNav.getBoundingClientRect().bottom||0)+18;
+  const content=$('chat').parentElement;
+  const marker=content.getBoundingClientRect().top+18;
   let active=buttons[0],bestTop=-Infinity;
-  for(const button of buttons){
-    const target=$(button.dataset.scrollTarget);
-    if(!target)continue;
-    const top=target.getBoundingClientRect().top;
-    if(top<=marker&&top>=bestTop){active=button;bestTop=top}
+  if(content.scrollTop>12){
+    for(const button of buttons.slice(1)){
+      const target=$(button.dataset.scrollTarget);
+      if(!target)continue;
+      const top=target.getBoundingClientRect().top;
+      if(top<=marker&&top>=bestTop){active=button;bestTop=top}
+    }
   }
   buttons.forEach(button=>{
     if(button===active)button.setAttribute('aria-current','location');
@@ -267,12 +391,16 @@ mobileNav.addEventListener('click',e=>{
   if(!button)return;
   const target=$(button.dataset.scrollTarget);
   if(!target)return;
-  target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  const content=$('chat').parentElement;
+  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+  if(target.id==='camera-panel')content.scrollTo({top:0,behavior});
+  else target.scrollIntoView({behavior,block:'start'});
   mobileNav.querySelectorAll('[data-scroll-target]').forEach(item=>{
     if(item===button)item.setAttribute('aria-current','location');
     else item.removeAttribute('aria-current');
   });
 });
+$('chat').parentElement.addEventListener('scroll',scheduleMobileNavUpdate,{passive:true});
 window.addEventListener('scroll',scheduleMobileNavUpdate,{passive:true});
 window.addEventListener('resize',scheduleMobileNavUpdate,{passive:true});
 
